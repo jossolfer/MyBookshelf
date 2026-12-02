@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,7 +29,7 @@ import com.example.mybookshelf.R
 import kotlin.system.exitProcess
 
 @Composable
-fun LoginScreen(goToLogin: (String) -> Unit) {
+fun LoginScreen(loginViewModel: LoginViewModel, goToLogin: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Scaffold {innerPadding ->
             Column(modifier = Modifier
@@ -49,7 +50,7 @@ fun LoginScreen(goToLogin: (String) -> Unit) {
                     .weight(1f),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    Body(goToLogin)
+                    Body(goToLogin, loginViewModel)
                     Footer(Modifier.align(Alignment.BottomCenter))
                 }
             }
@@ -79,14 +80,15 @@ fun Logo(modifier: Modifier) {
 }
 
 @Composable
-fun Body(goToLogin: (String) -> Unit) {
-    var userName by rememberSaveable { mutableStateOf("") }
+fun Body(goToLogin: (String) -> Unit, loginViewModel: LoginViewModel) {
+    val userName by loginViewModel.userName.observeAsState("")
+    val password by loginViewModel.password.observeAsState("")
     Column(modifier = Modifier
         .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        UserName(userName) { userName = it }
-        Password()
+        UserName(userName) { loginViewModel.onLoginChange(it, password) }
+        Password(password) { loginViewModel.onLoginChange(userName, it) }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RegisterButton()
             LoginButton(userName, goToLogin)
