@@ -45,11 +45,10 @@ fun UserName(userName:String, updateUserName: (String) -> Unit) {
 
 @Composable
 fun Password(password: String, updatePassword: (String) -> Unit) {
-    var password by rememberSaveable { mutableStateOf("") }
     var passVisibility by rememberSaveable { mutableStateOf(false) }
     TextField(
         value = password,
-        onValueChange = {updatePassword(it)},
+        onValueChange = { updatePassword(it) },
         placeholder = {
             Text(
                 text = "Password",
@@ -58,19 +57,18 @@ fun Password(password: String, updatePassword: (String) -> Unit) {
             )
         },
         trailingIcon = {
-            val eyeIcon = if(passVisibility) R.drawable.ic_visible
-            else R.drawable.ic_not_visible
+            val eyeIcon = if (passVisibility) R.drawable.ic_visible else R.drawable.ic_not_visible
             Icon(
                 painter = painterResource(eyeIcon),
                 contentDescription = if (passVisibility) "Password visible"
                 else "Password not visible",
-                    modifier = Modifier.clickable {
-                        passVisibility = !passVisibility
-                    }
+                modifier = Modifier.clickable {
+                    passVisibility = !passVisibility
+                }
             )
         },
-        visualTransformation = if (passVisibility) PasswordVisualTransformation()
-        else VisualTransformation.None,
+        visualTransformation = if (passVisibility) VisualTransformation.None
+        else PasswordVisualTransformation(),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 12.dp),
